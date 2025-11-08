@@ -1,0 +1,318 @@
+
+<style>
+  .payment-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .payment-hero h1 {
+    font-size: 2.5rem;
+  }
+  .payment-content {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+  .payment-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+  }
+  body.dark-theme .payment-card {
+    background: #1E293B;
+  }
+  .order-summary {
+    background: rgba(79,70,229,0.05);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .summary-row.total {
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding-top: 1rem;
+    border-top: 2px solid var(--gray);
+  }
+  .payment-form .form-group {
+    margin-bottom: 1.5rem;
+  }
+  .payment-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .payment-form input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--gray);
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+  .payment-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .guarantee-box {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    margin: 2rem 0;
+  }
+  .payment-methods {
+    margin: 2rem 0;
+  }
+  .payment-method {
+    border: 2px solid var(--gray);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .payment-method:hover {
+    border-color: var(--primary);
+  }
+  .payment-method.selected {
+    border-color: var(--primary);
+    background: rgba(79,70,229,0.05);
+  }
+</style>
+
+<div class="payment-hero">
+  <h1>Complete Your Payment</h1>
+  <p>Step 4 of 6</p>
+</div>
+
+<div class="payment-content">
+  <div class="payment-card">
+    <div class="guarantee-box">
+      <h3>99.8% Success Rate Guarantee</h3>
+      <p>No verification? Instant refund. Simple.</p>
+    </div>
+
+    <div class="order-summary">
+      <h3 style="margin-bottom: 1rem;">Order Summary</h3>
+      <div class="summary-row">
+        <span>Service:</span>
+        <strong id="summary-service">WhatsApp</strong>
+      </div>
+      <div class="summary-row">
+        <span>Country:</span>
+        <strong id="summary-country">United States</strong>
+      </div>
+      <div class="summary-row">
+        <span>Plan:</span>
+        <strong id="summary-plan">Standard</strong>
+      </div>
+      <div class="summary-row total">
+        <span>Total Amount:</span>
+        <strong id="summary-total">$5.00</strong>
+      </div>
+    </div>
+
+    <div id="payment-method-selection">
+      <h3 style="margin-bottom: 1rem;">Select Payment Method</h3>
+      <div id="payment-methods-container"></div>
+    </div>
+
+    <form id="payment-form" style="display: none;">
+      <div class="form-group">
+        <label for="payment-name">Cardholder Name</label>
+        <input type="text" id="payment-name" required placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label for="payment-email">Email Address</label>
+        <input type="email" id="payment-email" required placeholder="john@example.com">
+      </div>
+      <div class="form-group" id="kenya-phone-group" style="display: none;">
+        <label for="kenya-phone">M-Pesa Phone Number (10 digits)</label>
+        <input type="tel" id="kenya-phone" placeholder="722000000" pattern="[0-9]{9,10}">
+        <small style="color: var(--gray);">Example: 722000000 (without country code)</small>
+      </div>
+      <button type="submit" class="btn-primary">
+        Confirm Payment
+      </button>
+    </form>
+
+    <p style="text-align: center; color: var(--gray); font-size: 0.9rem; margin-top: 2rem;">
+      <svg style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
+      </svg>
+      Secure Payment • SSL Encrypted • PCI Compliant • 3D Secure Ready
+    </p>
+  </div>
+</div>
+
+<script>
+  const BACKEND_URL = 'https://phone-purchase.onrender.com';
+  
+  let orderData = {};
+
+  function initPaymentPage() {
+    const cart = JSON.parse(localStorage.getItem('nf_cart') || '{}');
+    
+    orderData = {
+      service: cart.service || 'WhatsApp',
+      country: cart.country || 'US',
+      plan: cart.plan || 'Standard',
+      price: cart.price || 5.00
+    };
+
+    document.getElementById('summary-service').textContent = orderData.service;
+    document.getElementById('summary-country').textContent = getCountryName(orderData.country);
+    document.getElementById('summary-plan').textContent = orderData.plan;
+    document.getElementById('summary-total').textContent = `$${orderData.price.toFixed(2)}`;
+
+    renderPaymentMethods();
+  }
+
+  function getCountryName(code) {
+    const countries = {
+      'US': 'United States',
+      'UK': 'United Kingdom',
+      'SA': 'Saudi Arabia',
+      'QA': 'Qatar',
+      'CA': 'Canada',
+      'DE': 'Germany',
+      'NL': 'Netherlands',
+      'ES': 'Spain'
+    };
+    return countries[code] || code;
+  }
+
+  function renderPaymentMethods() {
+    const container = document.getElementById('payment-methods-container');
+    
+    if (orderData.country === 'KE' || orderData.country === 'Kenya') {
+      // Kenya: Show M-Pesa STK option
+      container.innerHTML = `
+        <div class="payment-method selected" onclick="selectPaymentMethod('mpesa')">
+          <h4>M-Pesa STK Push</h4>
+          <p style="color: var(--gray); font-size: 0.9rem;">Instant payment via M-Pesa</p>
+        </div>
+      `;
+      document.getElementById('payment-form').style.display = 'block';
+      document.getElementById('kenya-phone-group').style.display = 'block';
+    } else {
+      // Other countries: WhatsApp manual payment
+      container.innerHTML = `
+        <div class="payment-method selected">
+          <h4>Manual Payment via WhatsApp</h4>
+          <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 1rem;">
+            Payments for ${getCountryName(orderData.country)} are processed manually through our support team.
+          </p>
+          <a href="${generateWhatsAppLink()}" class="whatsapp-btn" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; background: #25D366; color: white; text-decoration: none; border-radius: 12px; font-weight: 600;">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+            </svg>
+            Contact Support to Pay
+          </a>
+        </div>
+      `;
+    }
+  }
+
+  function generateWhatsAppLink() {
+    const message = `Hello NumberFlow! I want to purchase:\n\nService: ${orderData.service}\nCountry: ${getCountryName(orderData.country)}\nPlan: ${orderData.plan}\nAmount: $${orderData.price.toFixed(2)}\n\nPlease help me process this payment.`;
+    return `https://wa.me/256778931247?text=${encodeURIComponent(message)}`;
+  }
+
+  function selectPaymentMethod(method) {
+    console.log('Selected payment method:', method);
+  }
+
+  document.getElementById('payment-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (orderData.country === 'KE' || orderData.country === 'Kenya') {
+      await processKenyaPayment();
+    }
+  });
+
+  async function processKenyaPayment() {
+    const phone = document.getElementById('kenya-phone').value;
+    const name = document.getElementById('payment-name').value;
+    const email = document.getElementById('payment-email').value;
+
+    if (!phone || phone.length < 9) {
+      if (typeof App !== 'undefined') {
+        App.showToast('Please enter a valid phone number', 'error');
+      }
+      return;
+    }
+
+    if (typeof App !== 'undefined') {
+      App.showLoading();
+    }
+
+    try {
+      const payload = {
+        country: 'Kenya',
+        country_code: '+254',
+        msisdn_local: phone,
+        service: orderData.service,
+        selected_number: `+254 ${phone.slice(0, 3)} ${phone.slice(3, 6)} ${phone.slice(6)}`,
+        plan: orderData.plan,
+        amount: Math.round(orderData.price * 160), // Convert to KES (approximate)
+        metadata: {
+          user_id: localStorage.getItem('nf_user_id') || 'guest',
+          client_reference: Date.now().toString(),
+          name: name,
+          email: email
+        }
+      };
+
+      const response = await fetch(`${BACKEND_URL}/pay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (typeof App !== 'undefined') {
+        App.hideLoading();
+      }
+
+      if (data.status === 'pending' || data.status === 'success') {
+        if (typeof App !== 'undefined') {
+          App.showToast('STK push initiated! Check your phone.', 'success');
+        }
+        // Save transaction reference
+        localStorage.setItem('nf_transaction_ref', data.reference || Date.now().toString());
+        
+        // Poll for payment status or navigate to success
+        setTimeout(() => {
+          if (typeof App !== 'undefined') {
+            App.navigateTo('payment-success');
+          }
+        }, 2000);
+      } else {
+        throw new Error(data.message || 'Payment failed');
+      }
+    } catch (error) {
+      console.error('Payment error:', error);
+      if (typeof App !== 'undefined') {
+        App.hideLoading();
+        App.showToast('Payment failed. Please try again or contact support.', 'error');
+      }
+    }
+  }
+
+  window.pageInit = function() {
+    console.log('Payment page initialized');
+    initPaymentPage();
+  };
+
+  initPaymentPage();
+</script>

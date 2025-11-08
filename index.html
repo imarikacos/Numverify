@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NumberFlow - Secure phone verification numbers for 1300+ services worldwide">
+  <title>NumberFlow - Secure Phone Verification</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%234F46E5'/%3E%3Cstop offset='100%25' style='stop-color:%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='90' fill='url(%23g)' opacity='0.1'/%3E%3Cpath d='M60 100 L80 120 L140 60' stroke='url(%23g)' stroke-width='12' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='140' cy='60' r='8' fill='url(%23g)'/%3E%3C/svg%3E">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #4F46E5;
+      --secondary: #06B6D4;
+      --accent: #F43F5E;
+      --dark: #1E293B;
+      --light: #F8FAFC;
+      --gray: #64748B;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --bg-gradient: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: var(--light);
+      overflow-x: hidden;
+    }
+
+    body.dark-theme {
+      --dark: #F8FAFC;
+      --light: #0F172A;
+      --gray: #94A3B8;
+      background: #0F172A;
+      color: #F8FAFC;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Initial Loader */
+    #initial-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-gradient);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+
+    #initial-loader.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #initial-loader .logo {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 2rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    #initial-loader .welcome-text {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    #initial-loader .subtitle {
+      color: rgba(255,255,255,0.8);
+      font-size: 1rem;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      margin-top: 2rem;
+    }
+
+    .spinner circle {
+      fill: none;
+      stroke: white;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 150;
+      animation: spin 1.5s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes spin {
+      0% { stroke-dashoffset: 150; transform: rotate(0deg); }
+      50% { stroke-dashoffset: 50; transform: rotate(180deg); }
+      100% { stroke-dashoffset: 150; transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 70px;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      z-index: 1000;
+      transition: var(--transition);
+    }
+
+    body.dark-theme header {
+      background: rgba(15,23,42,0.95);
+    }
+
+    header.shrink {
+      height: 60px;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .header-center .logo-small {
+      width: 40px;
+      height: 40px;
+    }
+
+    .brand-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: var(--bg-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background: rgba(79,70,229,0.1);
+    }
+
+    .icon-btn:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .icon-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: var(--dark);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    body.dark-theme .icon-btn svg {
+      stroke: var(--light);
+    }
+
+    .badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--error);
+      color: white;
+      border-radius: 10px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    /* Hamburger Menu */
+    #side-nav {
+      position: fixed;
+      top: 0;
+      left: -320px;
+      width: 320px;
+      height: 100vh;
+      background: white;
+      box-shadow: 0 0 30px rgba(0,0,0,0.1);
+      z-index: 2000;
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+
+    body.dark-theme #side-nav {
+      background: #1E293B;
+    }
+
+    #side-nav.open {
+      left: 0;
+    }
+
+    #side-nav-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.5);
+      z-index: 1999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #side-nav-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .nav-header {
+      padding: 2rem;
+      background: var(--bg-gradient);
+      color: white;
+    }
+
+    .nav-header h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nav-links {
+      padding: 1rem 0;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 2rem;
+      color: var(--dark);
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    body.dark-theme .nav-link {
+      color: var(--light);
+    }
+
+    .nav-link:hover {
+      background: rgba(79,70,229,0.1);
+    }
+
+    .nav-link svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Search Panel */
+    #search-panel {
+      position: fixed;
+      top: 70px;
+      right: -400px;
+      width: 400px;
+      max-width: 90vw;
+      height: calc(100vh - 70px);
+      background: white;
+      box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+      z-index: 1998;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+
+    body.dark-theme #search-panel {
+      background: #1E293B;
+    }
+
+    #search-panel.open {
+      right: 0;
+    }
+
+    .search-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .search-input-wrapper {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 2.5rem 0.75rem 1rem;
+      border: 2px solid var(--gray);
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .search-results {
+      padding: 1rem;
+    }
+
+    .search-result-item {
+      padding: 1rem;
+      border-radius: 12px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .search-result-item:hover {
+      background: rgba(79,70,229,0.1);
+    }
+
+    /* Settings Panel */
+    #settings-panel {
+      position: fixed;
+      top: 70px;
+      right: -400px;
+      width: 400px;
+      max-width: 90vw;
+      height: calc(100vh - 70px);
+      background: white;
+      box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+      z-index: 1998;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+
+    body.dark-theme #settings-panel {
+      background: #1E293B;
+    }
+
+    #settings-panel.open {
+      right: 0;
+    }
+
+    .settings-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+
+    .settings-header h2 {
+      font-size: 1.5rem;
+    }
+
+    .settings-content {
+      padding: 1.5rem;
+    }
+
+    .setting-group {
+      margin-bottom: 2rem;
+    }
+
+    .setting-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .setting-group select,
+    .setting-group input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid var(--gray);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: white;
+      color: var(--dark);
+    }
+
+    body.dark-theme .setting-group select,
+    body.dark-theme .setting-group input {
+      background: #0F172A;
+      color: var(--light);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 26px;
+      background: var(--gray);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .toggle-switch.active {
+      background: var(--primary);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .toggle-switch.active::after {
+      left: 27px;
+    }
+
+    /* Notifications Panel */
+    #notifications-panel {
+      position: fixed;
+      top: 70px;
+      right: -400px;
+      width: 400px;
+      max-width: 90vw;
+      height: calc(100vh - 70px);
+      background: white;
+      box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+      z-index: 1998;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+
+    body.dark-theme #notifications-panel {
+      background: #1E293B;
+    }
+
+    #notifications-panel.open {
+      right: 0;
+    }
+
+    .notifications-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mark-read-btn {
+      padding: 0.5rem 1rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .notification-item {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .notification-item.unread {
+      background: rgba(79,70,229,0.05);
+    }
+
+    /* Main Content */
+    main {
+      margin-top: 70px;
+      min-height: calc(100vh - 70px);
+    }
+
+    /* Hero Section */
+    .hero {
+      background: var(--bg-gradient);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+      animation: fadeInUp 0.6s ease 0.2s both;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Purchase Flow */
+    .purchase-widget {
+      background: white;
+      border-radius: 24px;
+      padding: 2rem;
+      max-width: 600px;
+      margin: 2rem auto 0;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: fadeInUp 0.6s ease 0.4s both;
+    }
+
+    body.dark-theme .purchase-widget {
+      background: #1E293B;
+    }
+
+    .purchase-widget h3 {
+      color: var(--dark);
+      margin-bottom: 1.5rem;
+    }
+
+    body.dark-theme .purchase-widget h3 {
+      color: var(--light);
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--dark);
+    }
+
+    body.dark-theme .form-group label {
+      color: var(--light);
+    }
+
+    .custom-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .custom-select select {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid var(--gray);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: white;
+      color: var(--dark);
+      cursor: pointer;
+      appearance: none;
+    }
+
+    body.dark-theme .custom-select select {
+      background: #0F172A;
+      color: var(--light);
+    }
+
+    .custom-select::after {
+      content: '▼';
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 1rem 2rem;
+      background: var(--bg-gradient);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(79,70,229,0.3);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary .btn-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      margin-left: 0.5rem;
+      animation: spin 1s linear infinite;
+    }
+
+    .btn-primary.loading .btn-spinner {
+      display: inline-block;
+    }
+
+    /* Features Section */
+    .features {
+      padding: 4rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .features h2 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      padding: 2rem;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+      transition: var(--transition);
+    }
+
+    body.dark-theme .feature-card {
+      background: #1E293B;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--bg-gradient);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-icon svg {
+      width: 32px;
+      height: 32px;
+      stroke: white;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--dark);
+      color: white;
+      padding: 3rem 2rem 1rem;
+    }
+
+    body.dark-theme footer {
+      background: #0F172A;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .footer-section h3 {
+      margin-bottom: 1rem;
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-links a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .footer-links a:hover {
+      color: white;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: white;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      z-index: 3000;
+      transform: translateX(400px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.dark-theme .toast {
+      background: #1E293B;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--error);
+    }
+
+    .toast.warning {
+      border-left: 4px solid var(--warning);
+    }
+
+    /* Utility Classes */
+    .hidden {
+      display: none !important;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .loading-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2rem;
+      }
+      .hero p {
+        font-size: 1rem;
+      }
+      header {
+        padding: 0 1rem;
+      }
+      .purchase-widget {
+        margin: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Initial Loader -->
+  <div id="initial-loader">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#fff;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#fff;stop-opacity:0.8" />
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="90" fill="url(#logoGrad)" opacity="0.1"/>
+        <path d="M60 100 L80 120 L140 60" stroke="url(#logoGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="140" cy="60" r="8" fill="url(#logoGrad)"/>
+        <rect x="70" y="140" width="60" height="8" rx="4" fill="url(#logoGrad)"/>
+      </svg>
+    </div>
+    <div class="welcome-text">Welcome to NumberFlow</div>
+    <div class="subtitle">Preparing your secure numbers...</div>
+    <svg class="spinner" viewBox="0 0 50 50">
+      <circle cx="25" cy="25" r="20"></circle>
+    </svg>
+  </div>
+
+  <!-- Header -->
+  <header id="main-header">
+    <div class="header-left">
+      <button class="icon-btn" id="hamburger-btn" aria-label="Menu">
+        <svg><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+    <div class="header-center" onclick="App.navigateTo('')">
+      <img src="assets/logo.svg" alt="NumberFlow" class="logo-small">
+      <span class="brand-text">NumberFlow</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="search-btn" aria-label="Search">
+        <svg><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn" id="notifications-btn" aria-label="Notifications">
+        <svg><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="badge" id="notif-badge">1</span>
+      </button>
+      <button class="icon-btn" id="settings-btn" aria-label="Settings">
+        <svg><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m7.08 7.08 4.24 4.24M1 12h6m6 0h6M4.22 19.78l4.24-4.24m7.08-7.08 4.24-4.24"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Side Navigation -->
+  <div id="side-nav-overlay"></div>
+  <aside id="side-nav">
+    <div class="nav-header">
+      <h2>NumberFlow</h2>
+      <p>Secure verification numbers</p>
+    </div>
+    <nav class="nav-links">
+      <a class="nav-link" onclick="App.navigateTo(''); App.closeNav();">
+        <svg><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="nav-link" onclick="App.navigateTo('services'); App.closeNav();">
+        <svg><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg>
+        <span>Services (1333)</span>
+      </a>
+      <a class="nav-link" onclick="App.navigateTo('pricing'); App.closeNav();">
+        <svg><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Pricing</span>
+      </a>
+      <a class="nav-link" onclick="App.navigateTo('contact'); App.closeNav();">
+        <svg><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span>Contact</span>
+      </a>
+      <a class="nav-link" onclick="App.navigateTo('about'); App.closeNav();">
+        <svg><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>About</span>
+      </a>
+      <a class="nav-link" onclick="App.navigateTo('terms'); App.closeNav();">
+        <svg><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Terms of Service</span>
+      </a>
+      <a class="nav-link" onclick="App.navigateTo('privacy'); App.closeNav();">
+        <svg><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Privacy Policy</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Search Panel -->
+  <div id="search-panel">
+    <div class="search-header">
+      <h2>Search</h2>
+      <div class="search-input-wrapper">
+        <input type="text" class="search-input" id="search-input" placeholder="Search services, FAQs..." />
+      </div>
+    </div>
+    <div class="search-results" id="search-results">
+      <p style="text-align: center; color: var(--gray); padding: 2rem;">Start typing to search...</p>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div id="settings-panel">
+    <div class="settings-header">
+      <h2>Settings</h2>
+    </div>
+    <div class="settings-content">
+      <div class="setting-group">
+        <label for="theme-select">Theme</label>
+        <select id="theme-select">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="auto">Auto</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label for="country-select">Preferred Country</label>
+        <select id="country-select">
+          <option value="US">🇺🇸 United States (+1)</option>
+          <option value="UK">🇬🇧 United Kingdom (+44)</option>
+          <option value="SA">🇸🇦 Saudi Arabia (+966)</option>
+          <option value="QA">🇶🇦 Qatar (+974)</option>
+          <option value="CA">🇨🇦 Canada (+1)</option>
+          <option value="DE">🇩🇪 Germany (+49)</option>
+          <option value="NL">🇳🇱 Netherlands (+31)</option>
+          <option value="ES">🇪🇸 Spain (+34)</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label for="currency-select">Currency</label>
+        <select id="currency-select">
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="SAR">SAR (﷼)</option>
+          <option value="QAR">QAR (﷼)</option>
+          <option value="CAD">CAD ($)</option>
+        </select>
+      </div>
+      <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--gray);">
+        Note: Settings are stored in localStorage and will persist across sessions. Clearing browser data will remove all saved settings and numbers.
+      </p>
+    </div>
+  </div>
+
+  <!-- Notifications Panel -->
+  <div id="notifications-panel">
+    <div class="notifications-header">
+      <h2>Notifications</h2>
+      <button class="mark-read-btn" onclick="App.markAllRead()">Mark all read</button>
+    </div>
+    <div id="notifications-list"></div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <svg class="spinner" viewBox="0 0 50 50">
+      <circle cx="25" cy="25" r="20"></circle>
+    </svg>
+  </div>
+
+  <!-- Main Content -->
+  <main id="app">
+    <section class="hero">
+      <h1>Secure Phone Numbers for Verification</h1>
+      <p>Instant access to phone numbers for 1300+ services worldwide</p>
+      
+      <div class="purchase-widget">
+        <h3>Get Your Number Now</h3>
+        <form id="purchase-form">
+          <div class="form-group">
+            <label for="service-select">Select Service</label>
+            <div class="custom-select">
+              <select id="service-select" required>
+                <option value="">Choose a service...</option>
+                <option value="WhatsApp">📱 WhatsApp</option>
+                <option value="Telegram">✈️ Telegram</option>
+                <option value="Instagram">📷 Instagram</option>
+                <option value="Facebook">👥 Facebook</option>
+                <option value="Other">Other Services</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="purchase-country-select">Select Country</label>
+            <div class="custom-select">
+              <select id="purchase-country-select" required>
+                <option value="">Choose a country...</option>
+                <option value="US">🇺🇸 United States (+1)</option>
+                <option value="UK">🇬🇧 United Kingdom (+44)</option>
+                <option value="SA">🇸🇦 Saudi Arabia (+966)</option>
+                <option value="QA">🇶🇦 Qatar (+974)</option>
+                <option value="CA">🇨🇦 Canada (+1)</option>
+                <option value="DE">🇩🇪 Germany (+49)</option>
+                <option value="NL">🇳🇱 Netherlands (+31)</option>
+                <option value="ES">🇪🇸 Spain (+34)</option>
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn-primary">
+            Check Available Numbers
+            <svg class="btn-spinner" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20" fill="none" stroke="white" stroke-width="4"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section class="features">
+      <h2>Why Choose NumberFlow?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <h3>Instant Verification</h3>
+          <p>Get your verification code in seconds. Most services deliver SMS codes within 10 minutes.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Secure & Private</h3>
+          <p>Your data is encrypted and never shared. We respect your privacy and security.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3>24/7 Support</h3>
+          <p>Our support team is always ready to help via WhatsApp, email, or chat.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>NumberFlow</h3>
+        <p>Secure phone verification for 1300+ services worldwide.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul class="footer-links">
+          <li><a onclick="App.navigateTo('about')">About Us</a></li>
+          <li><a onclick="App.navigateTo('services')">Services</a></li>
+          <li><a onclick="App.navigateTo('pricing')">Pricing</a></li>
+          <li><a onclick="App.navigateTo('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Legal</h3>
+        <ul class="footer-links">
+          <li><a onclick="App.navigateTo('terms')">Terms of Service</a></li>
+          <li><a onclick="App.navigateTo('privacy')">Privacy Policy</a></li>
+          <li><a onclick="App.navigateTo('cookies')">Cookie Policy</a></li>
+          <li><a onclick="App.navigateTo('refunds')">Refund Policy</a></li>
+          <li><a onclick="App.navigateTo('referrals')">Referral Program</a></li>
+          <li><a onclick="App.navigateTo('rules')">Usage Rules</a></li>
+          <li><a onclick="App.navigateTo('account-deletion')">Account Deletion</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <p>Email: support@numberflow.com</p>
+        <p>WhatsApp: +256 778 931247</p>
+        <p>123 Main Street, Suite 100<br>San Francisco, CA 94105</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 NumberFlow. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // BACKEND URL - REPLACE THIS WITH YOUR ACTUAL BACKEND
+    const BACKEND_URL = 'https://phone-purchase.onrender.com';
+
+    // Global App State
+    const App = {
+      state: {
+        user: null,
+        settings: {},
+        notifications: [],
+        cart: {},
+        services: [],
+        currentPage: ''
+      },
+
+      init() {
+        this.loadSettings();
+        this.loadNotifications();
+        this.setupEventListeners();
+        this.hideInitialLoader();
+        this.checkFirstVisit();
+        this.syncTabs();
+        this.loadServices();
+      },
+
+      hideInitialLoader() {
+        setTimeout(() => {
+          const loader = document.getElementById('initial-loader');
+          loader.classList.add('fade-out');
+          setTimeout(() => loader.style.display = 'none', 500);
+        }, 1200);
+      },
+
+      loadSettings() {
+        const saved = localStorage.getItem('nf_settings');
+        this.state.settings = saved ? JSON.parse(saved) : {
+          theme: 'light',
+          country: 'US',
+          currency: 'USD',
+          saveNumbers: true
+        };
+        this.applySettings();
+      },
+
+      applySettings() {
+        const { theme, country, currency } = this.state.settings;
+        
+        if (theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.body.classList.add('dark-theme');
+        } else {
+          document.body.classList.remove('dark-theme');
+        }
+
+        document.getElementById('theme-select').value = theme;
+        document.getElementById('country-select').value = country;
+        document.getElementById('currency-select').value = currency;
+      },
+
+      saveSettings() {
+        localStorage.setItem('nf_settings', JSON.stringify(this.state.settings));
+        window.dispatchEvent(new Event('storage'));
+      },
+
+      loadNotifications() {
+        const saved = localStorage.getItem('nf_notifications');
+        this.state.notifications = saved ? JSON.parse(saved) : [];
+        this.renderNotifications();
+      },
+
+      checkFirstVisit() {
+        const visited = localStorage.getItem('nf_visited');
+        if (!visited) {
+          localStorage.setItem('nf_visited', 'true');
+          this.addNotification({
+            id: Date.now(),
+            title: 'Welcome to NumberFlow!',
+            message: 'Get instant phone numbers for verification across 1300+ services.',
+            unread: true,
+            timestamp: new Date().toISOString()
+          });
+        }
+      },
+
+      addNotification(notif) {
+        this.state.notifications.unshift(notif);
+        localStorage.setItem('nf_notifications', JSON.stringify(this.state.notifications));
+        this.renderNotifications();
+      },
+
+      renderNotifications() {
+        const list = document.getElementById('notifications-list');
+        const badge = document.getElementById('notif-badge');
+        const unread = this.state.notifications.filter(n => n.unread).length;
+        
+        badge.textContent = unread;
+        badge.style.display = unread > 0 ? 'block' : 'none';
+
+        if (this.state.notifications.length === 0) {
+          list.innerHTML = '<p style="text-align: center; padding: 2rem; color: var(--gray);">No notifications</p>';
+          return;
+        }
+
+        list.innerHTML = this.state.notifications.map(n => `
+          <div class="notification-item ${n.unread ? 'unread' : ''}">
+            <h4>${n.title}</h4>
+            <p>${n.message}</p>
+            <small style="color: var(--gray);">${new Date(n.timestamp).toLocaleString()}</small>
+          </div>
+        `).join('');
+      },
+
+      markAllRead() {
+        this.state.notifications.forEach(n => n.unread = false);
+        localStorage.setItem('nf_notifications', JSON.stringify(this.state.notifications));
+        this.renderNotifications();
+        this.showToast('All notifications marked as read', 'success');
+      },
+
+      setupEventListeners() {
+        // Hamburger menu
+        document.getElementById('hamburger-btn').addEventListener('click', () => this.toggleNav());
+        document.getElementById('side-nav-overlay').addEventListener('click', () => this.closeNav());
+
+        // Search
+        document.getElementById('search-btn').addEventListener('click', () => this.toggleSearch());
+        document.getElementById('search-input').addEventListener('input', (e) => this.handleSearch(e.target.value));
+
+        // Settings
+        document.getElementById('settings-btn').addEventListener('click', () => this.toggleSettings());
+        document.getElementById('theme-select').addEventListener('change', (e) => {
+          this.state.settings.theme = e.target.value;
+          this.saveSettings();
+          this.applySettings();
+        });
+        document.getElementById('country-select').addEventListener('change', (e) => {
+          this.state.settings.country = e.target.value;
+          this.saveSettings();
+        });
+        document.getElementById('currency-select').addEventListener('change', (e) => {
+          this.state.settings.currency = e.target.value;
+          this.saveSettings();
+        });
+
+        // Notifications
+        document.getElementById('notifications-btn').addEventListener('click', () => this.toggleNotifications());
+
+        // Purchase form
+        document.getElementById('purchase-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          this.handlePurchaseStart();
+        });
+
+        // Header shrink on scroll
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+          const header = document.getElementById('main-header');
+          if (window.scrollY > 100) {
+            header.classList.add('shrink');
+          } else {
+            header.classList.remove('shrink');
+          }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            this.toggleSearch();
+          }
+          if (e.key === 'Escape') {
+            this.closeAllPanels();
+          }
+        });
+
+        // Browser back/forward
+        window.addEventListener('popstate', (e) => {
+          if (e.state && e.state.page !== undefined) {
+            this.loadPage(e.state.page, false);
+          }
+        });
+      },
+
+      toggleNav() {
+        const nav = document.getElementById('side-nav');
+        const overlay = document.getElementById('side-nav-overlay');
+        nav.classList.toggle('open');
+        overlay.classList.toggle('show');
+      },
+
+      closeNav() {
+        document.getElementById('side-nav').classList.remove('open');
+        document.getElementById('side-nav-overlay').classList.remove('show');
+      },
+
+      toggleSearch() {
+        this.closeAllPanels();
+        const panel = document.getElementById('search-panel');
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) {
+          setTimeout(() => document.getElementById('search-input').focus(), 300);
+        }
+      },
+
+      toggleSettings() {
+        this.closeAllPanels();
+        document.getElementById('settings-panel').classList.toggle('open');
+      },
+
+      toggleNotifications() {
+        this.closeAllPanels();
+        document.getElementById('notifications-panel').classList.toggle('open');
+      },
+
+      closeAllPanels() {
+        document.getElementById('search-panel').classList.remove('open');
+        document.getElementById('settings-panel').classList.remove('open');
+        document.getElementById('notifications-panel').classList.remove('open');
+      },
+
+      async loadServices() {
+        try {
+          const response = await fetch('data/services.json');
+          this.state.services = await response.json();
+        } catch (error) {
+          console.error('Failed to load services:', error);
+        }
+      },
+
+      handleSearch(query) {
+        const resultsEl = document.getElementById('search-results');
+        
+        if (!query.trim()) {
+          resultsEl.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">Start typing to search...</p>';
+          return;
+        }
+
+        const lowerQuery = query.toLowerCase();
+        const results = this.state.services.filter(s => 
+          s.name.toLowerCase().includes(lowerQuery) || 
+          s.category.toLowerCase().includes(lowerQuery)
+        ).slice(0, 10);
+
+        if (results.length === 0) {
+          resultsEl.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">No results found</p>';
+          return;
+        }
+
+        resultsEl.innerHTML = results.map(s => `
+          <div class="search-result-item" onclick="App.selectService('${s.name}')">
+            <h4>${s.name}</h4>
+            <p style="color: var(--gray); font-size: 0.9rem;">${s.category} • $${s.price}</p>
+          </div>
+        `).join('');
+
+        // Save search
+        const recent = JSON.parse(localStorage.getItem('nf_recent_searches') || '[]');
+        if (!recent.includes(query)) {
+          recent.unshift(query);
+          localStorage.setItem('nf_recent_searches', JSON.stringify(recent.slice(0, 10)));
+        }
+      },
+
+      selectService(serviceName) {
+        document.getElementById('service-select').value = serviceName;
+        this.closeAllPanels();
+        this.showToast(`Selected: ${serviceName}`, 'success');
+      },
+
+      async handlePurchaseStart() {
+        const service = document.getElementById('service-select').value;
+        const country = document.getElementById('purchase-country-select').value;
+
+        if (!service || !country) {
+          this.showToast('Please select both service and country', 'error');
+          return;
+        }
+
+        // Get plan and price from cart or use defaults
+        const existingCart = JSON.parse(localStorage.getItem('nf_cart') || '{}');
+        const plan = existingCart.plan || 'Standard';
+        const price = existingCart.price || 5.00;
+
+        // Save complete selection with plan and price
+        this.state.cart = { service, country, plan, price };
+        localStorage.setItem('nf_cart', JSON.stringify(this.state.cart));
+
+        // Navigate to payment flow
+        this.showLoading();
+        setTimeout(() => {
+          this.hideLoading();
+          this.navigateTo('payment');
+        }, 800);
+      },
+
+      async navigateTo(page) {
+        this.showLoading();
+        this.closeNav();
+        
+        try {
+          await this.loadPage(page, true);
+        } catch (error) {
+          console.error('Navigation error:', error);
+          this.showToast('Failed to load page', 'error');
+        } finally {
+          this.hideLoading();
+        }
+      },
+
+      async loadPage(page, updateHistory) {
+        const appEl = document.getElementById('app');
+        
+        if (!page || page === '') {
+          // Load home page content (already in HTML)
+          if (updateHistory) {
+            history.pushState({ page: '' }, '', '/');
+          }
+          this.state.currentPage = '';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+
+        try {
+          const response = await fetch(`pages/${page}.html`);
+          if (!response.ok) throw new Error('Page not found');
+          
+          const html = await response.text();
+          
+          // Fade out
+          appEl.style.opacity = '0';
+          appEl.style.transform = 'translateY(20px)';
+          
+          setTimeout(() => {
+            // Clear any existing pageInit
+            window.pageInit = null;
+            
+            appEl.innerHTML = html;
+            
+            // Execute page scripts using eval for proper global scope
+            const scripts = appEl.querySelectorAll('script');
+            scripts.forEach(oldScript => {
+              if (oldScript.src) {
+                // External script - create and append
+                const newScript = document.createElement('script');
+                newScript.src = oldScript.src;
+                document.body.appendChild(newScript);
+              } else {
+                // Inline script - eval in global scope
+                try {
+                  (0, eval)(oldScript.textContent);
+                } catch (e) {
+                  console.error('Script execution error:', e);
+                }
+              }
+            });
+            
+            // Call page init if exists (set by page script)
+            setTimeout(() => {
+              if (window.pageInit) {
+                try {
+                  window.pageInit();
+                } catch (e) {
+                  console.error('Page init error:', e);
+                }
+                window.pageInit = null;
+              }
+            }, 50);
+            
+            // Fade in
+            appEl.style.opacity = '1';
+            appEl.style.transform = 'translateY(0)';
+            
+            if (updateHistory) {
+              history.pushState({ page }, '', `/${page}`);
+            }
+            this.state.currentPage = page;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, 300);
+        } catch (error) {
+          appEl.innerHTML = '<div style="text-align: center; padding: 4rem;"><h1>Page Not Found</h1><p>The page you are looking for does not exist.</p></div>';
+        }
+      },
+
+      showLoading() {
+        document.getElementById('loading-overlay').classList.add('show');
+      },
+
+      hideLoading() {
+        document.getElementById('loading-overlay').classList.remove('show');
+      },
+
+      showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => toast.classList.add('show'), 100);
+        setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      },
+
+      syncTabs() {
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'nf_settings') {
+            this.loadSettings();
+            this.showToast('Settings synced from another tab', 'success');
+          }
+        });
+      }
+    };
+
+    // Initialize app when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => App.init());
+    } else {
+      App.init();
+    }
+
+    // Add smooth transition to app container
+    document.getElementById('app').style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+  </script>
+</body>
+</html>

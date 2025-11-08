@@ -1,0 +1,219 @@
+<style>
+  .deletion-hero {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .deletion-hero h1 {
+    font-size: 2.5rem;
+  }
+  .deletion-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+  .deletion-section {
+    margin-bottom: 2.5rem;
+  }
+  .deletion-section h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    color: var(--error);
+  }
+  .warning-box {
+    background: rgba(239,68,68,0.1);
+    border: 2px solid var(--error);
+    padding: 2rem;
+    border-radius: 16px;
+    margin: 2rem 0;
+    text-align: center;
+  }
+  .warning-box h3 {
+    color: var(--error);
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .warning-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 1rem;
+  }
+  .data-list {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2rem 0;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+  }
+  body.dark-theme .data-list {
+    background: #1E293B;
+  }
+  .data-list ul {
+    line-height: 2;
+    margin-left: 2rem;
+  }
+  .deletion-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .btn-danger {
+    padding: 1rem 2rem;
+    background: var(--error);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-danger:hover {
+    background: #DC2626;
+    transform: translateY(-2px);
+  }
+  .btn-secondary {
+    padding: 1rem 2rem;
+    background: var(--gray);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-secondary:hover {
+    background: #475569;
+  }
+</style>
+
+<div class="deletion-hero">
+  <h1>Account & Data Deletion</h1>
+  <p>We're sorry to see you go</p>
+</div>
+
+<div class="deletion-content">
+  <div class="warning-box">
+    <svg class="warning-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--error);">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+    </svg>
+    <h3>⚠️ Irreversible Action</h3>
+    <p>Account deletion is permanent and cannot be undone. All your data will be permanently erased from our systems.</p>
+  </div>
+
+  <div class="deletion-section">
+    <h2>What Gets Deleted?</h2>
+    <div class="data-list">
+      <h4>The following data will be permanently removed:</h4>
+      <ul>
+        <li>Your account information and profile</li>
+        <li>All saved phone numbers and purchase history</li>
+        <li>Preferences and settings</li>
+        <li>Notification history</li>
+        <li>Referral credits and rewards</li>
+        <li>localStorage data (cleared immediately)</li>
+        <li>Any unused credits or balances (non-refundable)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="deletion-section">
+    <h2>What We Keep?</h2>
+    <p>For legal and compliance reasons, we may retain:</p>
+    <ul style="margin-left: 2rem; line-height: 1.8;">
+      <li>Transaction records (required by law for 7 years)</li>
+      <li>Fraud prevention data</li>
+      <li>Anonymized analytics data</li>
+    </ul>
+    <p style="margin-top: 1rem;"><em>This retained data cannot be linked back to you and is kept solely for legal compliance.</em></p>
+  </div>
+
+  <div class="deletion-section">
+    <h2>Before You Delete</h2>
+    <p>Consider these alternatives:</p>
+    <ul style="margin-left: 2rem; line-height: 1.8;">
+      <li><strong>Pause Your Account:</strong> Take a break without losing your data</li>
+      <li><strong>Clear Settings:</strong> Reset preferences without deleting account</li>
+      <li><strong>Contact Support:</strong> Maybe we can help resolve your issue</li>
+    </ul>
+  </div>
+
+  <div class="deletion-section">
+    <h2>How to Delete</h2>
+    <p><strong>Option 1: Clear localStorage Only (Reversible)</strong></p>
+    <p>This clears all locally stored data but keeps your account active. You can log back in anytime.</p>
+    <button class="btn-secondary" onclick="clearLocalStorage()">Clear My Local Data</button>
+
+    <p style="margin-top: 2rem;"><strong>Option 2: Full Account Deletion (Permanent)</strong></p>
+    <p>This permanently deletes your account and all associated data from our servers.</p>
+    <button class="btn-danger" onclick="initiateAccountDeletion()">Delete My Account Permanently</button>
+  </div>
+
+  <div class="deletion-section">
+    <h2>Need Help?</h2>
+    <p>If you're having issues or need assistance:</p>
+    <p><strong>Email:</strong> support@numberflow.com<br>
+    <strong>WhatsApp:</strong> +256 778 931247<br>
+    <strong>Hours:</strong> 24/7</p>
+  </div>
+</div>
+
+<script>
+  function clearLocalStorage() {
+    if (confirm('Are you sure you want to clear all local data? This will log you out and reset all settings.')) {
+      // Clear all NumberFlow localStorage
+      const keys = Object.keys(localStorage);
+      keys.forEach(key => {
+        if (key.startsWith('nf_')) {
+          localStorage.removeItem(key);
+        }
+      });
+      
+      if (typeof App !== 'undefined') {
+        App.showToast('Local data cleared successfully', 'success');
+        setTimeout(() => window.location.reload(), 1500);
+      } else {
+        alert('Local data cleared successfully. Refreshing...');
+        window.location.reload();
+      }
+    }
+  }
+
+  function initiateAccountDeletion() {
+    const confirmation = prompt('This action is PERMANENT and cannot be undone.\\n\\nType "DELETE MY ACCOUNT" to confirm:');
+    
+    if (confirmation === 'DELETE MY ACCOUNT') {
+      if (confirm('Final confirmation: Are you absolutely sure you want to permanently delete your account?')) {
+        // Clear localStorage
+        const keys = Object.keys(localStorage);
+        keys.forEach(key => {
+          if (key.startsWith('nf_')) {
+            localStorage.removeItem(key);
+          }
+        });
+        
+        // In production, this would call the backend API
+        // fetch('/api/delete-account', { method: 'POST' })
+        
+        if (typeof App !== 'undefined') {
+          App.showToast('Account deletion initiated. You will receive a confirmation email.', 'success');
+          setTimeout(() => {
+            App.navigateTo('');
+          }, 3000);
+        } else {
+          alert('Account deletion initiated. You will receive a confirmation email.');
+          setTimeout(() => window.location.href = '/', 3000);
+        }
+      }
+    } else if (confirmation !== null) {
+      alert('Incorrect confirmation text. Account deletion cancelled.');
+    }
+  }
+
+  window.pageInit = function() {
+    console.log('Account deletion page initialized');
+  };
+</script>

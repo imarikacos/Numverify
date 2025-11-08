@@ -1,0 +1,310 @@
+<style>
+  .services-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    color: white;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .services-hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .services-hero p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+  }
+  .services-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  .services-filters {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .filter-btn {
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--gray);
+    background: transparent;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-weight: 500;
+  }
+  .filter-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .filter-btn:hover {
+    border-color: var(--primary);
+  }
+  .services-search {
+    margin-bottom: 2rem;
+  }
+  .services-search input {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid var(--gray);
+    border-radius: 12px;
+    font-size: 1rem;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .service-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  body.dark-theme .service-card {
+    background: #1E293B;
+  }
+  .service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  }
+  .service-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+  }
+  .service-name {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  .service-category {
+    color: var(--gray);
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+  .service-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(0,0,0,0.1);
+  }
+  .service-price {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.1rem;
+  }
+  .service-instant {
+    background: var(--success);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+  }
+  .load-more {
+    text-align: center;
+    margin-top: 2rem;
+  }
+  .load-more-btn {
+    padding: 1rem 2rem;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .load-more-btn:hover {
+    background: #4338CA;
+  }
+  .loading-services {
+    text-align: center;
+    padding: 3rem;
+    color: var(--gray);
+  }
+</style>
+
+<div class="services-hero">
+  <h1>1,333 Services Available</h1>
+  <p>Instant verification for all major platforms</p>
+</div>
+
+<div class="services-content">
+  <div class="services-search">
+    <input type="text" id="service-search" placeholder="Search services..." />
+  </div>
+
+  <div class="services-filters" id="category-filters">
+    <button class="filter-btn active" data-category="all">All Services</button>
+    <button class="filter-btn" data-category="Messaging">Messaging</button>
+    <button class="filter-btn" data-category="Social">Social</button>
+    <button class="filter-btn" data-category="Gaming">Gaming</button>
+    <button class="filter-btn" data-category="Finance">Finance</button>
+    <button class="filter-btn" data-category="E-commerce">E-commerce</button>
+  </div>
+
+  <div id="services-container">
+    <div class="loading-services">Loading services...</div>
+  </div>
+
+  <div class="load-more" id="load-more-section" style="display: none;">
+    <button class="load-more-btn" onclick="loadMoreServices()">Load More</button>
+  </div>
+</div>
+
+<script>
+  let allServices = [];
+  let displayedServices = [];
+  let currentFilter = 'all';
+  let currentSearch = '';
+  let itemsPerPage = 50;
+  let currentPage = 1;
+
+  async function loadAllServices() {
+    try {
+      const response = await fetch('/data/services.json');
+      allServices = await response.json();
+      filterAndDisplayServices();
+    } catch (error) {
+      console.error('Failed to load services:', error);
+      document.getElementById('services-container').innerHTML = 
+        '<div class="loading-services">Failed to load services. Please refresh.</div>';
+    }
+  }
+
+  function filterAndDisplayServices() {
+    let filtered = allServices;
+
+    // Apply category filter
+    if (currentFilter !== 'all') {
+      filtered = filtered.filter(s => s.category === currentFilter);
+    }
+
+    // Apply search filter
+    if (currentSearch) {
+      const search = currentSearch.toLowerCase();
+      filtered = filtered.filter(s => 
+        s.name.toLowerCase().includes(search) || 
+        s.category.toLowerCase().includes(search)
+      );
+    }
+
+    displayedServices = filtered;
+    currentPage = 1;
+    renderServices();
+  }
+
+  function renderServices() {
+    const container = document.getElementById('services-container');
+    const loadMoreSection = document.getElementById('load-more-section');
+    
+    const start = 0;
+    const end = currentPage * itemsPerPage;
+    const toDisplay = displayedServices.slice(start, end);
+
+    if (toDisplay.length === 0) {
+      container.innerHTML = '<div class="loading-services">No services found</div>';
+      loadMoreSection.style.display = 'none';
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="services-grid">
+        ${toDisplay.map(service => `
+          <div class="service-card" onclick="selectServiceCard('${service.name}')">
+            <div class="service-icon">${getServiceEmoji(service.category)}</div>
+            <div class="service-name">${service.name}</div>
+            <div class="service-category">${service.category}</div>
+            <div class="service-meta">
+              <span class="service-price">$${service.price.toFixed(2)}</span>
+              ${service.instant ? '<span class="service-instant">Instant</span>' : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    loadMoreSection.style.display = end < displayedServices.length ? 'block' : 'none';
+  }
+
+  function loadMoreServices() {
+    currentPage++;
+    renderServices();
+  }
+
+  function getServiceEmoji(category) {
+    const emojiMap = {
+      'Messaging': '💬',
+      'Social': '👥',
+      'Professional': '💼',
+      'Communication': '📞',
+      'Entertainment': '🎮',
+      'E-commerce': '🛒',
+      'Finance': '💰',
+      'Transportation': '🚗',
+      'Travel': '✈️',
+      'Food Delivery': '🍔',
+      'Dating': '💕',
+      'Technology': '💻',
+      'Gaming': '🎮',
+      'Mobile Gaming': '📱',
+      'Education': '📚',
+      'Health': '🏥',
+      'Lifestyle': '🌟',
+      'Productivity': '✅',
+      'News': '📰',
+      'Sports': '⚽'
+    };
+    return emojiMap[category] || '📱';
+  }
+
+  function selectServiceCard(serviceName) {
+    if (typeof App !== 'undefined') {
+      App.closeAllPanels();
+      App.showToast(`Selected: ${serviceName}`, 'success');
+      // Scroll to purchase widget on home page
+      App.navigateTo('');
+      setTimeout(() => {
+        const serviceSelect = document.getElementById('service-select');
+        if (serviceSelect) {
+          serviceSelect.value = serviceName;
+        }
+      }, 500);
+    }
+  }
+
+  // Event listeners
+  document.getElementById('service-search').addEventListener('input', (e) => {
+    currentSearch = e.target.value;
+    filterAndDisplayServices();
+  });
+
+  document.getElementById('category-filters').addEventListener('click', (e) => {
+    if (e.target.classList.contains('filter-btn')) {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+      currentFilter = e.target.dataset.category;
+      filterAndDisplayServices();
+    }
+  });
+
+  window.pageInit = function() {
+    console.log('Services page initialized');
+    loadAllServices();
+  };
+
+  // Auto-load on page init
+  loadAllServices();
+</script>

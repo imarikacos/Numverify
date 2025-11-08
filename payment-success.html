@@ -1,0 +1,279 @@
+<style>
+  .success-hero {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+  }
+  .success-icon svg {
+    width: 50px;
+    height: 50px;
+    stroke: #10B981;
+    stroke-width: 3;
+  }
+  .success-content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+  .success-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+  }
+  body.dark-theme .success-card {
+    background: #1E293B;
+  }
+  .number-display {
+    background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 16px;
+    text-align: center;
+    margin: 2rem 0;
+  }
+  .number-display .number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin: 1rem 0;
+  }
+  .copy-btn {
+    padding: 0.75rem 1.5rem;
+    background: white;
+    color: var(--primary);
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: var(--transition);
+  }
+  .copy-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+  .instructions {
+    margin: 2rem 0;
+  }
+  .instructions h3 {
+    margin-bottom: 1rem;
+    color: var(--primary);
+  }
+  .instructions ol {
+    margin-left: 2rem;
+    line-height: 2;
+  }
+  .info-box {
+    background: rgba(245,158,11,0.1);
+    border-left: 4px solid var(--warning);
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin: 2rem 0;
+  }
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .action-buttons button {
+    flex: 1;
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .btn-primary-outline {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+  }
+  .btn-primary-outline:hover {
+    background: var(--primary);
+    color: white;
+  }
+</style>
+
+<div class="success-hero">
+  <div class="success-icon">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+  </div>
+  <h1>Payment Successful!</h1>
+  <p>Your verification number is ready to use</p>
+</div>
+
+<div class="success-content">
+  <div class="success-card">
+    <div class="number-display">
+      <div>Your Verification Number</div>
+      <div class="number" id="verified-number">+1 242 555 3123</div>
+      <button class="copy-btn" onclick="copyNumber()">
+        <svg style="width: 16px; height: 16px; display: inline-block; vertical-align: middle; margin-right: 0.5rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+        </svg>
+        Copy Number
+      </button>
+    </div>
+
+    <div class="instructions">
+      <h3>How to Use Your Number</h3>
+      <ol>
+        <li>Open the service you want to verify (e.g., WhatsApp)</li>
+        <li>Enter the phone number shown above</li>
+        <li>Wait for the verification code to be sent</li>
+        <li>The code will appear below automatically</li>
+        <li>Enter the code in your service to complete verification</li>
+      </ol>
+    </div>
+
+    <div class="info-box">
+      <strong>⏱️ Time Limit:</strong> This number is valid for 30 minutes. Complete your verification within this time.
+    </div>
+
+    <div id="code-display" style="display: none;">
+      <h3 style="margin-bottom: 1rem;">Verification Code Received</h3>
+      <div style="background: rgba(16,185,129,0.1); padding: 2rem; border-radius: 12px; text-align: center;">
+        <div style="font-size: 3rem; font-weight: 700; letter-spacing: 0.2em; color: var(--success);" id="verification-code">
+          123456
+        </div>
+      </div>
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn-primary-outline" onclick="if(typeof App !== 'undefined') App.navigateTo('')">
+        Back to Home
+      </button>
+      <button class="btn-primary" onclick="if(typeof App !== 'undefined') App.navigateTo('services')">
+        Get Another Number
+      </button>
+    </div>
+  </div>
+
+  <div class="success-card">
+    <h3 style="margin-bottom: 1rem;">Order Details</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; color: var(--gray);">
+      <div><strong>Service:</strong> <span id="success-service">WhatsApp</span></div>
+      <div><strong>Country:</strong> <span id="success-country">United States</span></div>
+      <div><strong>Plan:</strong> <span id="success-plan">Standard</span></div>
+      <div><strong>Amount:</strong> <span id="success-amount">$5.00</span></div>
+      <div><strong>Transaction ID:</strong> <span id="transaction-id">TXN123456</span></div>
+      <div><strong>Date:</strong> <span id="transaction-date">${new Date().toLocaleDateString()}</span></div>
+    </div>
+  </div>
+
+  <div class="success-card">
+    <h3 style="margin-bottom: 1rem;">Need Help?</h3>
+    <p style="color: var(--gray); margin-bottom: 1rem;">
+      If you don't receive your verification code or encounter any issues, our support team is here to help.
+    </p>
+    <a href="https://wa.me/256778931247?text=Hello%20NumberFlow!%20I%20need%20help%20with%20my%20verification.%20Transaction%20ID:%20TXN123456" 
+       style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.5rem; background: #25D366; color: white; text-decoration: none; border-radius: 12px; font-weight: 600;">
+      <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+      </svg>
+      Contact Support
+    </a>
+  </div>
+</div>
+
+<script>
+  function initSuccessPage() {
+    const cart = JSON.parse(localStorage.getItem('nf_cart') || '{}');
+    const transactionRef = localStorage.getItem('nf_transaction_ref') || 'TXN' + Date.now();
+
+    // Generate a mock number for demo
+    const countryCode = getCountryCode(cart.country || 'US');
+    const randomNumber = Math.floor(1000000000 + Math.random() * 9000000000).toString();
+    const formattedNumber = `${countryCode} ${randomNumber.slice(0,3)} ${randomNumber.slice(3,6)} ${randomNumber.slice(6)}`;
+
+    document.getElementById('verified-number').textContent = formattedNumber;
+    document.getElementById('success-service').textContent = cart.service || 'WhatsApp';
+    document.getElementById('success-country').textContent = getCountryName(cart.country || 'US');
+    document.getElementById('success-plan').textContent = cart.plan || 'Standard';
+    document.getElementById('success-amount').textContent = `$${(cart.price || 5.00).toFixed(2)}`;
+    document.getElementById('transaction-id').textContent = transactionRef;
+    document.getElementById('transaction-date').textContent = new Date().toLocaleDateString();
+
+    // Simulate code arrival after 5 seconds
+    setTimeout(() => {
+      simulateCodeArrival();
+    }, 5000);
+
+    // Save to localStorage
+    const purchasedNumbers = JSON.parse(localStorage.getItem('nf_purchased_numbers') || '[]');
+    purchasedNumbers.push({
+      number: formattedNumber,
+      service: cart.service,
+      date: new Date().toISOString(),
+      transactionId: transactionRef
+    });
+    localStorage.setItem('nf_purchased_numbers', JSON.stringify(purchasedNumbers));
+  }
+
+  function getCountryCode(code) {
+    const codes = {
+      'US': '+1', 'UK': '+44', 'SA': '+966', 'QA': '+974',
+      'CA': '+1', 'DE': '+49', 'NL': '+31', 'ES': '+34'
+    };
+    return codes[code] || '+1';
+  }
+
+  function getCountryName(code) {
+    const countries = {
+      'US': 'United States', 'UK': 'United Kingdom', 'SA': 'Saudi Arabia',
+      'QA': 'Qatar', 'CA': 'Canada', 'DE': 'Germany', 'NL': 'Netherlands', 'ES': 'Spain'
+    };
+    return countries[code] || code;
+  }
+
+  function copyNumber() {
+    const number = document.getElementById('verified-number').textContent;
+    navigator.clipboard.writeText(number).then(() => {
+      if (typeof App !== 'undefined') {
+        App.showToast('Number copied to clipboard!', 'success');
+      } else {
+        alert('Number copied!');
+      }
+    });
+  }
+
+  function simulateCodeArrival() {
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    document.getElementById('verification-code').textContent = code;
+    document.getElementById('code-display').style.display = 'block';
+    
+    if (typeof App !== 'undefined') {
+      App.showToast('Verification code received!', 'success');
+      App.addNotification({
+        id: Date.now(),
+        title: 'Verification Code Received',
+        message: `Your code is: ${code}`,
+        unread: true,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  window.pageInit = function() {
+    console.log('Payment success page initialized');
+    initSuccessPage();
+  };
+
+  initSuccessPage();
+</script>

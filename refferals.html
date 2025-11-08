@@ -1,0 +1,157 @@
+<style>
+  .referral-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    color: white;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+  .referral-hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+  }
+  .referral-content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem;
+  }
+  .referral-section {
+    margin-bottom: 2.5rem;
+  }
+  .referral-section h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+    color: var(--primary);
+  }
+  .reward-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 1.5rem 0;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    border-left: 4px solid var(--primary);
+  }
+  body.dark-theme .reward-card {
+    background: #1E293B;
+  }
+  .reward-amount {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 1rem 0;
+  }
+  .steps-list {
+    counter-reset: step-counter;
+    list-style: none;
+    margin: 2rem 0;
+    padding: 0;
+  }
+  .steps-list li {
+    counter-increment: step-counter;
+    margin-bottom: 2rem;
+    padding-left: 3rem;
+    position: relative;
+  }
+  .steps-list li::before {
+    content: counter(step-counter);
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: var(--bg-gradient);
+    color: white;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+</style>
+
+<div class="referral-hero">
+  <h1>Referral Program</h1>
+  <p>Earn rewards by sharing NumberFlow</p>
+</div>
+
+<div class="referral-content">
+  <div class="referral-section">
+    <h2>Earn by Sharing</h2>
+    <p>Love NumberFlow? Share it with friends and earn rewards for every successful referral!</p>
+  </div>
+
+  <div class="reward-card">
+    <h3>Your Rewards</h3>
+    <div class="reward-amount">$5</div>
+    <p>For every friend who makes their first purchase</p>
+  </div>
+
+  <div class="reward-card">
+    <h3>Your Friend Gets</h3>
+    <div class="reward-amount">20% OFF</div>
+    <p>On their first purchase</p>
+  </div>
+
+  <div class="referral-section">
+    <h2>How It Works</h2>
+    <ol class="steps-list">
+      <li>
+        <strong>Get Your Link</strong>
+        <p>Every NumberFlow user gets a unique referral link. Find yours in your account dashboard.</p>
+      </li>
+      <li>
+        <strong>Share with Friends</strong>
+        <p>Share your link via WhatsApp, email, social media, or any way you like.</p>
+      </li>
+      <li>
+        <strong>They Sign Up & Purchase</strong>
+        <p>When your friend signs up using your link and makes their first purchase, they get 20% off.</p>
+      </li>
+      <li>
+        <strong>You Get Rewarded</strong>
+        <p>You receive $5 credit instantly, added to your account balance.</p>
+      </li>
+    </ol>
+  </div>
+
+  <div class="referral-section">
+    <h2>Program Benefits</h2>
+    <ul style="line-height: 2; margin-left: 2rem;">
+      <li>Unlimited referrals - no cap on earnings</li>
+      <li>Credits never expire</li>
+      <li>Use credits for any NumberFlow service</li>
+      <li>Track your referrals in real-time</li>
+      <li>Bonus rewards for top referrers</li>
+    </ul>
+  </div>
+
+  <div class="referral-section">
+    <h2>Terms & Conditions</h2>
+    <ul style="margin-left: 2rem; line-height: 1.8;">
+      <li>Both referrer and referee must be new or existing NumberFlow users</li>
+      <li>Reward is credited after referee's first successful payment</li>
+      <li>Self-referrals are not permitted</li>
+      <li>NumberFlow reserves the right to modify or terminate the program</li>
+      <li>Fraudulent activity will result in account suspension</li>
+      <li>Credits can only be used for NumberFlow services, not withdrawn</li>
+    </ul>
+  </div>
+
+  <div class="referral-section">
+    <h2>Get Started</h2>
+    <p>Ready to start earning? Sign up or log in to get your unique referral link!</p>
+    <button class="btn-primary" onclick="App.showToast('Referral feature coming soon!', 'success')" style="max-width: 300px; margin-top: 1rem;">
+      Get My Referral Link
+    </button>
+  </div>
+
+  <div class="referral-section">
+    <h2>Questions?</h2>
+    <p>Contact us at support@numberflow.com or via WhatsApp at +256 778 931247</p>
+  </div>
+</div>
+
+<script>
+  window.pageInit = function() {
+    console.log('Referrals page initialized');
+  };
+</script>
